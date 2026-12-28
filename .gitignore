@@ -1,0 +1,17 @@
+.build/
+.swiftpm/
+.local/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.sqlite*
+*.xcresult
+*.ipa
+*.mobileprovision
+*.p12
+*.env
+DerivedData/
+__pycache__/
+*.trace/
+*.xcarchive/
+*.private.json
