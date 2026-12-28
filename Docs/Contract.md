@@ -28,3 +28,11 @@ Uma chave de decisão contém a revisão, a geração e o SHA-256 da recodifica�
 ## Exportações
 
 `report` contém somente contagens e versão do formato. `status`, `audit`, `packet`, o diário, recibos, imagens e respostas são privados. O CLI retorna 0 em sucesso, 1 em recusa ou erro e 75 quando `preflight` detecta bloqueio. O exemplo completo e os controles negativos ficam em [verify.py](../Scripts/verify.py).
+
+## Disponibilidade de demonstração
+
+A projeção opcional `delivery` acompanha uma frente sintética por quadro. O evento `watch` exige evidência bem-sucedida do tipo `fixture`. Registrar outro plano ou outra prova nessa frente encerra a candidata anterior. Até 50 candidatas podem permanecer no histórico. Quadros sem a projeção continuam válidos.
+
+Cada `deliveryReceipt` tem identificador exclusivo, chave da revisão, origem, instante observado, sinal e uma referência `bench://receipt/<id>`. O leitor resolve a referência no próprio quadro. Os quatro recibos aparecem em ordem cronológica, sem lacunas. O estado final do exemplo exige `VALID/INTERNAL_ONLY/IN_BETA_TESTING` e uma observação com menos de 900 segundos. Esse prazo é do exemplo. Os sinais são dados declarados de teste, sem verificação externa.
+
+Uma exceção à recusa de pedidos antigos permite arquivar `review` sobre uma candidata acompanhada e já substituída. O pedido precisa identificar a mesma chave, ter sido criado enquanto ela existia e respeitar o prazo de 24 horas. Um pedido de novo teste antigo continua em conflito. Nenhum comentário concede autorização. Em [DeliveryTests](../Tests/BenchCoreTests/DeliveryTests.swift), a réplica grava o parecer offline, o proprietário muda para B e a réplica reaberta entrega o parecer de A uma vez.

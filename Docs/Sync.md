@@ -21,3 +21,9 @@
 - Ligar o adaptador ao ciclo de atualização dos dois apps. Reconciliar ao voltar ao primeiro plano, em notificações e a pedido. Mostrar última data efetiva, pendências e conflitos. Testar interrupção, revogação anterior à ação, perda de confirmação, expiração e reconexão em dois aparelhos de teste antes de considerar produção.
 
 **Alternativa com Mac alcançável.** [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) e [grants](https://tailscale.com/docs/features/access-control/grants) mínimos. Exigiria serviço local explicitamente autorizado, identidade autenticada no aplicativo, ACL restrita e sessões curtas. Limitar o listener a loopback, verificar o proxy e a identidade permitida e rejeitar ausência de credencial. Uma rede privada sozinha não concede autoridade. Separar totalmente do servidor temporário de instalação. Só expor leitura incremental e entrega idempotente de pareceres. Sem shell, upload de build, diretório estático ou entrada pública.
+
+## Troca de revisão durante o período offline
+
+A projeção opcional de entrega viaja inteira com os metadados. É possível receber o quarto recibo sem transferir de novo a imagem da frente. Uma nota visual de A criada durante a vigência de A pode voltar ao histórico quando B já está ativa. A chave original é preservada. O reenvio de um UUID já aceito com o mesmo conteúdo não cria outro evento. Outros conflitos continuam na fila.
+
+O adaptador disponível é `LocalTransport`, que serializa os dados e usa o Journal local. Não há contrato de registros CloudKit implementado. Para um experimento futuro seria preciso autorizar separadamente a equipe e os identificadores dos dois alvos, um contêiner iCloud de desenvolvimento, capacidades e perfis, uma conta de teste compartilhada e a transferência de dados sintéticos na base privada em dois destinos de teste. A produção, a distribuição e os dados pessoais ficam fora desse ensaio.

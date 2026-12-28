@@ -1,51 +1,117 @@
-# DevBench · laboratório local
+# DevBench
 
-Um diário de trabalho para quem precisa retomar uma mudança, conferir a evidência e decidir à distância. Nome provisório. O pacote é privado, sem conta, dependência remota, serviço ou publicação. O app do Mac e o CLI acessam o mesmo SQLite. O iPhone leva uma cópia selecionada manualmente e devolve pareceres em arquivo. Todos usam BenchCore.
+**Já posso instalar?** A resposta depende da revisão, da evidência e de quem recebeu acesso. O DevBench reúne esses registros num diário local para quem desenvolve com agentes.
 
-## Primeiro contato
+[Explorar a demonstração interativa](https://optimisticloser.github.io/DevBench/) · [Guia de verificação](Docs/Verification.md) · [Contribuir](CONTRIBUTING.md) · [Licença MIT](LICENSE)
 
-No Mac com Xcode e Swift 6, abra `Bench.xcodeproj`, selecione **BenchMac** e **My Mac**. Execute e abra **Chegada no mapa**. Compare a posição do marcador na ilustração, confirme a origem do recibo e experimente revogar uma autorização local pelo inspetor. A barra de menus dá um resumo. A demonstração usa três frentes fictícias, inclusive uma falha e uma sem recibo. Os números do exemplo não são resultados de QA do produto.
+O agente terminou a mudança no mapa. Você revisou a posição do marcador no celular e ficou offline. Nesse intervalo, outra versão substituiu a primeira. Ao receber seu parecer, o Mac precisa lembrar **qual versão você viu**. Depois, precisa explicar se alguém já pode instalar a nova versão.
 
-O alvo **BenchPhone** roda em um simulador iOS 18 ou posterior. O Mac requer macOS 15 ou posterior. O projeto está incluído. Só é necessário XcodeGen para regenerá-lo após alterar `project.yml`. Não há equipe, conta, perfil, contêiner remoto ou fluxo de distribuição configurado.
+O exemplo Atlas reproduz esse caso. A revisão A fica no histórico com seu comentário. A revisão B ganha quatro recibos independentes. Cada um tem hora, origem, sinal, referência local e a chave da evidência. Nenhum comentário concede permissão.
 
-O CLI no Mac acessa o mesmo exemplo quando chamado sem `--home`. A pasta padrão fica em Application Support, em `BenchKit/Demo`. Uma pasta explícita inicia vazia. Crie uma pasta por quadro, privada e local. Se usar o binário fornecido, substitua a atribuição de BIN pelo caminho absoluto dele.
+<p align="center">
+  <a href="Site/assets/mac.png"><img width="49%" src="Site/assets/mac.png" alt="Painel nativo do Mac com quatro recibos e uma revisão no histórico"></a>
+  &nbsp;
+  <a href="Site/assets/iphone.png"><img width="33%" src="Site/assets/iphone.png" alt="A mesma revisão no painel nativo do iPhone"></a>
+</p>
+
+*Previews SwiftUI do painel Instalação, renderizados separadamente com dados sintéticos. O exemplo não consulta o TestFlight.*
+
+## Experimente
+
+No Mac com macOS 15 ou posterior e Xcode com Swift 6, execute os comandos abaixo. O pacote não requer bibliotecas externas. Use o guardião de armazenamento do seu ambiente se houver um.
 
 ~~~sh
+git clone https://github.com/optimisticloser/DevBench.git
+cd DevBench
 swift build --product devbench
 BIN="$(swift build --show-bin-path)/devbench"
-"$BIN" status
-"$BIN" preflight
-"$BIN" audit
-"$BIN" report
+Q="$(mktemp -d)"
+"$BIN" --home "$Q" demo-ab pending
+"$BIN" --home "$Q" demo-ab signed
+"$BIN" --home "$Q" demo-ab sent
+"$BIN" --home "$Q" demo-ab processing
+"$BIN" --home "$Q" demo-ab available
+"$BIN" --home "$Q" availability
+"$BIN" --home "$Q" receipt bench://receipt/atlas-b-available
+"$BIN" --home "$Q" audit
 ~~~
 
-Em ambientes com guardião obrigatório, siga o [roteiro de verificação](Docs/Verification.md) com o launcher configurado. O próprio CLI não executa builds. Para criar o primeiro quadro isolado, a partir da raiz do repositório, use os arquivos sintéticos.
+| Etapa | O que o exemplo registra | Já posso instalar? |
+| --- | --- | --- |
+| A · pendente | Parecer preparado offline, ainda fora do diário | Ainda não |
+| B · assinada | `SIGNED` do arquivo local, A passa ao histórico | Ainda não |
+| B · enviada | `RECEIVED` do destino | Ainda não |
+| B · processando | `PROCESSING` | Ainda não |
+| B · disponível | `VALID/INTERNAL_ONLY/IN_BETA_TESTING` para o mesmo artefato | Sim, para testadores internos, enquanto o recibo estiver atualizado |
+
+O exemplo usa tempos relativos e SHA fictício. Confira `answer`, `availableForInternalTesting` e `grants` no JSON. O último valor continua em zero. Após 15 minutos da observação, o exemplo pede nova confirmação. É um prazo local escolhido para a demonstração. Nenhum estado comprova uma instalação física.
+
+Repetir a etapa atual é seguro. Para voltar, comece com outra pasta vazia. Sem `--home`, os comandos `demo-ab`, `availability` e `receipt` usam o diário `DemoAB`. Os demais usam `Demo`, o mesmo quadro de três frentes da demonstração inicial do Mac. Prefira a pasta explícita para compartilhar exatamente o quadro do exemplo entre interfaces.
+
+## Do terminal ao telefone
+
+1. Abra `Bench.xcodeproj` e execute **BenchMac** em *My Mac*. Em **Arquivos → Abrir pasta do CLI**, escolha a pasta que `echo "$Q"` mostra no terminal. A seção **Instalação** exibe o estado persistido. Abra um recibo para conferir a origem, a referência, o SHA e o resumo da evidência.
+2. Selecione **Exportar quadro privado**. Também é possível executar `"$BIN" --home "$Q" packet "$Q/quadro.private.json"`. Use um destino novo e um canal privado.
+3. Execute **BenchPhone** em um simulador com iOS 18 ou posterior. Use **Importar quadro** e abra **Instalação**. Na frente de trabalho, escreva um parecer ou solicite novo teste. Use **Saída** para exportar a resposta.
+4. No Mac, use **Importar pareceres**. Exporte o quadro atualizado e importe a nova cópia no telefone para reconhecer as mensagens recebidas. Para a demonstração A/B, termine de avançar o roteiro antes de adicionar novos eventos ao diário.
+5. Sem importar arquivos, os dois apps oferecem uma simulação em memória na seção **Instalação**, com um seletor de etapa. Ela é independente da cópia do outro aparelho.
+
+O proprietário das decisões é o Mac. O telefone mantém a cópia importada e uma fila offline. **A troca entre aparelhos é manual.** O transporte incremental funciona em testes locais do núcleo. A integração com CloudKit permanece em estudo.
+
+## Onde o DevBench ajuda
+
+| Situação | Mecanismo | Limite |
+| --- | --- | --- |
+| Retomar após interrupção | Diário SQLite, checkpoints, reconstituição por `audit` | Uma pasta local privada por quadro |
+| Duas frentes pedem o mesmo simulador | Reserva com prazo e token de liberação | Coordenação cooperativa entre participantes |
+| Conferir o que foi testado | Recibo explícito ou resumo do xcresulttool | O operador fornece a origem, o alvo e a revisão |
+| Revisar a mesma mudança | Comparação de PNGs, versão, SHA completo, geração e digest | Um preview não comprova execução em aparelho |
+| Decidir sobre uma ação | Concessão local, revogável, com prazo e uso único | Somente simulação, inclusive `mockUpload` |
+| Trabalhar com agentes diferentes | JSON e três roteiros portáteis | Sem chamadas de modelo, shell remoto ou serviço de CI |
+
+### Um quadro próprio
+
+Na raiz do projeto, com `BIN` definido acima, use os dados sintéticos do repositório.
 
 ~~~sh
-Q="$PWD/.local/primeiro"
-mkdir -p -m 700 "$Q"
-cd Fixtures
-"$BIN" --home "$Q" plan exemplo-1 example 1.0 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "Revisão do mapa" "Conferir a posição do marcador"
-"$BIN" --home "$Q" proof recibo-1 receipt.json
-"$BIN" --home "$Q" status
-"$BIN" --home "$Q" packet "$Q/quadro.json"
+BOARD="$(mktemp -d)"
+(
+  cd Fixtures
+  "$BIN" --home "$BOARD" plan exemplo-1 example 1.0 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "Revisão do mapa" "Conferir a posição do marcador"
+  "$BIN" --home "$BOARD" proof recibo-1 receipt.json
+  "$BIN" --home "$BOARD" status
+  "$BIN" --home "$BOARD" report
+)
 ~~~
 
-No Mac, use **Arquivos → Abrir pasta do CLI** e escolha a pasta do quadro. Para gerar uma cópia nova, use **Exportar quadro privado**. No telefone, use **Importar quadro**, abra a frente e escreva uma observação. Confirme a revisão ou peça novo teste. Em **Saída**, exporte a resposta e leve-a ao Mac por um canal privado. Use **Importar pareceres**. Exporte e reimporte o quadro atualizado para confirmar o recebimento no telefone. A pessoa no Mac decide separadamente se concede autorização. Não há execução remota.
+Troque o primeiro ID por um UUID novo ao criar um quadro real. Mantenha a pasta em volume local com permissões `0700`. O CLI aceita evidências declaradas. Use `git-head` para obter o commit atual e registre separadamente árvore suja, ambiente e alvo quando relevantes. `preflight` verifica espaço e processos de build antes de uma reserva. O CLI não executa a compilação.
 
-## Como interpretar
+**Privacidade** — somente `report` foi desenhado para compartilhar contagens agregadas. Revise a saída antes de enviá-la. Pacotes e respostas podem conter textos e imagens em claro. Não adicione diários, arquivos de troca ou registros privados ao Git.
 
-- **Para revisar** significa que o recibo declarou testes bem-sucedidos. Não implica aprovação humana, instalação física ou prontidão para lançamento.
-- **Recursos** mostra reservas cooperativas do quadro. Um processo externo pode ocupar o Mac sem reserva. Confira o preflight do ambiente.
-- **Pareceres** são intenções recebidas de uma cópia privada. Toda concessão só permite simulação local. Não existe comando de upload.
-- Só `report` foi projetado para divulgação agregada. Arquivos de troca podem conter imagens, nomes e comentários. Mantenha-os privados e confira o destino antes de salvar.
-- Uma fila vazia de demonstração é independente da fila real. Não há sincronização automática, CloudKit ou acesso pela rede.
+## Arquitetura e método
 
-## Por onde continuar
+[BenchCore](Sources/BenchCore) define eventos, estado, recibos e o contrato de troca. O [CLI](Sources/devbench) e as [interfaces SwiftUI](App) consomem esse núcleo. O projeto Xcode está incluído. XcodeGen é opcional para regenerá-lo após alterações em `project.yml`.
 
-- [Verificação e ensaios](Docs/Verification.md) · [Contrato e limites](Docs/Contract.md) · [Transporte incremental local](Docs/Sync.md)
-- [Decisões de escopo, ferramentas e OTA](Docs/Scope.md) · [Lições dos cinco Tech Talks](Docs/Apple.md)
-- [Definir o corte](Skills/symphony-scope/SKILL.md) · [Retomar](Skills/symphony-resume/SKILL.md) · [Conferir evidência](Skills/symphony-evidence/SKILL.md)
-- [Proposta de licença](Docs/License-proposal.md)
+Symphony reúne três procedimentos que podem ser usados separadamente por uma pessoa ou um agente. Escolha o esforço de acordo com o risco. Uma tarefa pequena pode precisar apenas de reprodução e teste. Decisões críticas exigem julgamento humano sobre a evidência certa.
 
-As três skills podem ser lidas diretamente por uma pessoa ou por um agente. Cada pasta é independente. Nenhuma foi instalada globalmente. O diário é opcional para aplicar os procedimentos.
+- [Definir o menor passo útil](Skills/symphony-scope/SKILL.md)
+- [Retomar depois de uma interrupção](Skills/symphony-resume/SKILL.md)
+- [Conferir evidências e registrar limites](Skills/symphony-evidence/SKILL.md)
+
+## Testes e documentação
+
+~~~sh
+swift test
+CHECKS="$(mktemp -d)"
+python3 Scripts/verify_availability.py "$BIN" --scratch "$CHECKS"
+python3 Scripts/verify.py "$BIN" --scratch "$CHECKS"
+~~~
+
+Os ensaios usam processos locais e dados fictícios. O segundo exige Git e um preflight favorável. Cada execução usa uma pasta nova. Não há agente em segundo plano, comandos de publicação ou instalação automática.
+
+- [Contrato v1](Docs/Contract.md) · [Sincronização local, conflitos e próximos passos](Docs/Sync.md)
+- [Verificação manual e medições](Docs/Verification.md) · [Código dos testes](Tests/BenchCoreTests)
+- [Prioridades, sobreposições e limites de OTA](Docs/Scope.md) · [Cinco lições dos Tech Talks](Docs/Apple.md)
+- [Página do projeto](Site) · [Origem e licença dos materiais](Docs/Provenance.md)
+
+DevBench é um nome de trabalho. Este projeto independente não tem vínculo com projetos homônimos. Código e documentação originais sob [licença MIT](LICENSE).

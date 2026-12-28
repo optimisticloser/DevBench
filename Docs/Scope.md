@@ -29,7 +29,7 @@ Consulta em 28/12/2026. Licenças são os identificadores declarados pelos repos
 | [Maestro](https://github.com/mobile-dev-inc/Maestro) e [Spec Kit](https://github.com/github/spec-kit) | Apache-2.0 e MIT | Referenciar fluxos de interface e critérios de especificação existentes. Não adotar uma segunda linguagem de automação. |
 | [VibeChard](https://github.com/Maples7/VibeChard) | Apache-2.0 | O isolamento de worktrees e simuladores é complementar. Reserva cooperativa para o recurso que continua compartilhado. |
 | [apple-design-skill](https://github.com/NutshellEngineering/apple-design-skill) e [gstack](https://github.com/garrytan/gstack/blob/main/docs/skills.md) | Apache-2.0 e MIT | Há projetos homônimos. Esta comparação usa o da NutshellEngineering. Registrar decisão visual e imagens, sem incorporar ponte de depuração nem assumir acesso físico. |
-| [DevBench](https://github.com/microsoft/devbench) e [Symphony](https://github.com/openai/symphony) | MIT e Apache-2.0 | Colisões reais de nome. Ambos os rótulos são internos e provisórios. Renomear antes de avaliar distribuição. |
+| [DevBench](https://github.com/microsoft/devbench) e [Symphony](https://github.com/openai/symphony) | MIT e Apache-2.0 | Há projetos homônimos. Este repositório independente usa DevBench como nome de trabalho e Symphony para os roteiros de colaboração. Não há vínculo com os projetos citados. |
 
 ## Instalação privada em estudo
 

@@ -34,3 +34,17 @@ O ensaio interrompe um escritor SQLite antes do commit, lê a base de novo, recu
 ## Evidência
 
 Capture o ambiente, commit, tempos, inconsistências, comandos essenciais e limites. Separe screenshot de preview, captura do app executado, teste automatizado, aparelho e serviço. A existência de um roteiro não comprova sua execução.
+
+## Exemplo Atlas
+
+Com o binário do [README](../README.md), rode o ensaio em uma pasta privada.
+
+~~~sh
+python3 Scripts/verify_availability.py "$BIN" --scratch "$(mktemp -d)"
+~~~
+
+O ensaio percorre A pendente e os quatro recibos de B no mesmo diário. Reabre o CLI entre passos, repete cada gravação, resolve as referências e compara o pacote exportado com a leitura auditada. Reenvia duas vezes a resposta já importada, recusa uma concessão com a chave anterior e rejeita retrocesso e referência inexistente. Esperam-se 11 eventos, um parecer arquivado e nenhuma concessão.
+
+A medição alterna 11 pares de leituras. Um lado consulta as quatro referências conhecidas em quatro processos. O outro chama `availability` em um processo. Os dois precisam devolver os mesmos quatro recibos. A mediana inclui lançamento, acesso ao diário e leitura do JSON. A criação dos dados fica fora do intervalo. O ensaio mede custo local dos processos. Tempo de coordenação humana e impacto de modelos continuam sem medição.
+
+Nos apps, abra **Instalação**. Alterne entre etapas no exemplo independente, selecione uma linha e confira referência, origem, hora e SHA. Na cópia importada, a etapa vem do proprietário. Confira também o texto ampliado, a ausência de autorização em A, a leitura após 15 minutos e a troca de uma frente para outra. Para verificar a fila persistida de fato, use o teste de réplica em [DeliveryTests](../Tests/BenchCoreTests/DeliveryTests.swift) e faça o ensaio manual com dois arquivos privados.
