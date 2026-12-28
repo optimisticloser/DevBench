@@ -1,0 +1,14 @@
+{
+  "revision": {
+    "stream": "example",
+    "version": "1.0",
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "target": "fixture",
+  "result": "passed",
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "started": 1700000000,
+  "ended": 1700000003
+}

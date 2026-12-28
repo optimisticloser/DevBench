@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local process tests with synthetic data and one read-only Git commit lookup."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -24,6 +25,9 @@ checks = []
 
 def call(*args, fail=False):
     p = subprocess.run(base + list(args), cwd=work, capture_output=True, text=True)
+    if p.returncode == 75 or 'Preflight bloqueado' in p.stderr:
+        print('Resource preflight blocked this run. No build was started.',file=sys.stderr)
+        sys.exit(75)
     assert (p.returncode != 0) == fail, (args[0], p.returncode, p.stderr)
     if not fail:
         return json.loads(p.stdout)
@@ -56,6 +60,8 @@ for invalid in [dict(proof,passed=0),dict(proof,failed=1),dict(proof,revision=di
     dump('bad.json',invalid)
     call('proof','bad','bad.json',fail=True)
 ok('zero count, false success and stale revision blocked')
+(work/'example.bin').write_bytes(b'no real IPA')
+proof['packageSHA256'] = hashlib.sha256(b'no real IPA').hexdigest()
 dump('receipt.json',proof)
 call('proof','receipt','receipt.json')
 summary = dict(result='Failed',passedTests=1,failedTests=1,skippedTests=0,totalTestCount=2,startTime=1002,finishTime=1003)
@@ -64,6 +70,20 @@ call('summary','summary','b','1.0',sha,'fixture','summary.json')
 assert call('status')['work'][1]['result'] == 'failed'
 ok('summary adapter preserved failure')
 key = call('status')['work'][0]['key']
+for provider in ['remoteInstaller','remoteDeploy','iosOTAPlugin','vibe2phone']:
+    route = dict(provider=provider,transport='tailscaleServe',distribution='adHoc',artifact=key['artifact'],
+                 deviceIncluded=True,signatureChecked=True,isolatedRoute=True,publicFallback=False,portFree=True,
+                 profileExpires=int(time.time())+1000,expires=int(time.time())+300)
+    dump('plan.json',route)
+    result = call('ota-check','a','plan.json','example.bin')
+    assert result['declarationsConsistent'] and not any(result[k] for k in ['served','installed','signatureVerifiedHere'])
+for param in [dict(publicFallback=True),dict(transport='funnel'),dict(distribution='appStore'),dict(distribution='testFlight'),
+              dict(signatureChecked=False),dict(deviceIncluded=False),dict(expires=1),dict(portFree=False),dict(isolatedRoute=False)]:
+    dump('plan.json',dict(route,**param))
+    call('ota-check','a','plan.json','example.bin',fail=True)
+dump('plan.json',route)
+call('ota-check','a','plan.json','bad.json',fail=True)
+ok('four offline OTA provider declarations and ten negative controls')
 scope = ['a','mockUpload',key['artifact'],str(key['sequence'])]
 call('grant','g',*scope,'60')
 call('revoke','rev','g')

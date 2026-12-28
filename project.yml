@@ -1,0 +1,55 @@
+name: Bench
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: '15.0'
+    iOS: '18.0'
+packages:
+  BenchKit:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: 0.1
+    CURRENT_PROJECT_VERSION: 1
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: '-'
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  BenchMac:
+    type: application
+    platform: macOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.benchkit.review.mac
+        INFOPLIST_KEY_CFBundleDisplayName: DevBench
+    dependencies:
+      - package: BenchKit
+        product: BenchCore
+  BenchPhone:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: '1,2'
+        PRODUCT_BUNDLE_IDENTIFIER: local.benchkit.review.phone
+        INFOPLIST_KEY_CFBundleDisplayName: DevBench
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SUPPORTS_MACCATALYST: NO
+    dependencies:
+      - package: BenchKit
+        product: BenchCore
+schemes:
+  BenchMac:
+    build:
+      targets:
+        BenchMac: all
+  BenchPhone:
+    build:
+      targets:
+        BenchPhone: all

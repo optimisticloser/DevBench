@@ -3,12 +3,13 @@ import ImageIO
 import UniformTypeIdentifiers
 
 func validateImage(_ data: Data) throws {
-    guard data.count <= 512*1024, let source = CGImageSourceCreateWithData(data as CFData,nil),
-          CGImageSourceGetType(source) as String? == UTType.png.identifier, CGImageSourceGetCount(source) == 1,
-          let meta = CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [CFString:Any],
-          let w = meta[kCGImagePropertyPixelWidth] as? Int, let h = meta[kCGImagePropertyPixelHeight] as? Int,
-          (1...3000).contains(w), (1...3000).contains(h), w*h <= 5_000_000,
-          CGImageSourceCreateImageAtIndex(source,0,nil) != nil else {
+    guard data.count <= 512 * 1024, let source = CGImageSourceCreateWithData(data as CFData, nil),
+        CGImageSourceGetType(source) as String? == UTType.png.identifier, CGImageSourceGetCount(source) == 1,
+        let meta = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+        let w = meta[kCGImagePropertyPixelWidth] as? Int, let h = meta[kCGImagePropertyPixelHeight] as? Int,
+        (1...3000).contains(w), (1...3000).contains(h), w * h <= 5_000_000,
+        CGImageSourceCreateImageAtIndex(source, 0, nil) != nil
+    else {
         throw Refusal("PNG inválido ou grande demais (512 KiB, 5 MP).")
     }
 }
@@ -33,15 +34,18 @@ public struct Packet: Codable, Sendable, Equatable {
         resources = board.active(now).map(\.resource)
     }
     public func validate(now: Int64 = Wire.now) throws {
-        try require(schema == 1 && revision > 0 && workspace.count == 64 && updated > 0 && updated <= exported
-                    && exported <= now && cards.count <= 50 && Set(cards.map(\.id)).count == cards.count, "Quadro inválido.")
+        try require(
+            schema == 1 && revision > 0 && workspace.count == 64 && updated > 0 && updated <= exported
+                && exported <= now && cards.count <= 50 && Set(cards.map(\.id)).count == cards.count,
+            "Quadro inválido.")
         for card in cards {
             try card.revision.validate()
-            try require(card.sequence > 0 && card.sequence <= revision && safeText(card.title,max:140)
-                        && safeText(card.goal), "Frente inválida.")
+            try require(
+                card.sequence > 0 && card.sequence <= revision && safeText(card.title, max: 140)
+                    && safeText(card.goal), "Frente inválida.")
             if let proof = card.proof {
                 try proof.validate(updated)
-                try require(proof.revision == card.revision,"Divergência no pacote.")
+                try require(proof.revision == card.revision, "Divergência no pacote.")
             }
         }
     }
@@ -63,7 +67,8 @@ public struct Companion: Codable, Sendable, Equatable {
     public mutating func accept(_ packet: Packet, now: Int64 = Wire.now) throws {
         try packet.validate(now: now)
         if let previous = snapshot, previous.workspace == packet.workspace {
-            try require(previous.revision <= packet.revision && previous.exported <= packet.exported, "Cópia mais antiga.")
+            try require(
+                previous.revision <= packet.revision && previous.exported <= packet.exported, "Cópia mais antiga.")
         } else {
             try require(pending.isEmpty, "Há pedidos locais para outro quadro.")
         }
@@ -74,11 +79,14 @@ public struct Companion: Codable, Sendable, Equatable {
         guard let packet = snapshot, let card = packet.cards.first(where: { $0.key == key }) else {
             throw Refusal("Atualize a cópia.")
         }
-        try require(now >= packet.exported && now - packet.exported < 900, "Cópia antiga. Importe uma nova antes de decidir.")
-        try require(pending.count < 100 && safeText(note) && (action == .retest || (action == .review && card.canReview)),
-                    "Informe um parecer válido. Ação indisponível.")
-        pending.append(.init(key:key,action:action,note:note,created:now))
+        try require(
+            now >= packet.exported && now - packet.exported < 900,
+            "Cópia antiga. Importe uma nova antes de decidir.")
+        try require(
+            pending.count < 100 && safeText(note) && (action == .retest || (action == .review && card.canReview)),
+            "Informe um parecer válido. Ação indisponível.")
+        pending.append(.init(key: key, action: action, note: note, created: now))
     }
     public mutating func discard(_ id: UUID) { pending.removeAll { $0.id == id } }
-    public var reply: Reply { Reply(workspace: snapshot?.workspace ?? "",items:pending) }
+    public var reply: Reply { Reply(workspace: snapshot?.workspace ?? "", items: pending) }
 }

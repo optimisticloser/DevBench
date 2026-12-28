@@ -1,5 +1,5 @@
-import Foundation
 import CryptoKit
+import Foundation
 
 public struct Refusal: Error, LocalizedError, CustomStringConvertible, Sendable {
     public let description: String
@@ -14,8 +14,8 @@ func slug(_ text: String) -> Bool {
     text.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9_.-]{0,79}/) != nil
 }
 func safeText(_ text: String, max: Int = 500) -> Bool {
-    !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-    text.utf8.count <= max && !text.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+    !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.utf8.count <= max
+        && !text.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
 }
 public enum Wire {
     public static func encode<T: Encodable>(_ value: T) throws -> Data {
@@ -45,8 +45,9 @@ public struct Revision: Codable, Sendable, Equatable {
         self.sha = sha
     }
     func validate() throws {
-        try require(slug(stream) && slug(version) && sha.wholeMatch(of: /[0-9a-f]{40}([0-9a-f]{24})?/) != nil,
-                    "Use frente, versão e SHA completo em minúsculas.")
+        try require(
+            slug(stream) && slug(version) && sha.wholeMatch(of: /[0-9a-f]{40}([0-9a-f]{24})?/) != nil,
+            "Use frente, versão e SHA completo em minúsculas.")
     }
 }
 public struct Proof: Codable, Sendable, Equatable {
@@ -56,8 +57,12 @@ public struct Proof: Codable, Sendable, Equatable {
     public let passed, failed, skipped: Int
     public let started, ended: Int64
     public let beforePNG, afterPNG: Data?
-    public init(_ revision: Revision, _ target: Target, _ result: Outcome, _ passed: Int, _ failed: Int,
-                skipped: Int = 0, started: Int64, ended: Int64, before: Data? = nil, after: Data? = nil) {
+    public let packageSHA256: String?
+    public init(
+        _ revision: Revision, _ target: Target, _ result: Outcome, _ passed: Int, _ failed: Int,
+        skipped: Int = 0, started: Int64, ended: Int64, before: Data? = nil, after: Data? = nil,
+        packageSHA256: String? = nil
+    ) {
         self.revision = revision
         self.target = target
         self.result = result
@@ -68,11 +73,15 @@ public struct Proof: Codable, Sendable, Equatable {
         self.ended = ended
         self.beforePNG = before
         self.afterPNG = after
+        self.packageSHA256 = packageSHA256
     }
     func validate(_ now: Int64) throws {
         try revision.validate()
+        if let hash = packageSHA256 {
+            try require(hash.wholeMatch(of: /[0-9a-f]{64}/) != nil, "Digest de pacote inválido.")
+        }
         try require(started > 0 && started <= ended && ended <= now, "Intervalo inválido ou futuro.")
-        try require([passed,failed,skipped].allSatisfy { (0...1_000_000).contains($0) }, "Contagem inválida.")
+        try require([passed, failed, skipped].allSatisfy { (0...1_000_000).contains($0) }, "Contagem inválida.")
         if result == .passed {
             try require(passed > 0 && failed == 0 && skipped == 0, "Sucesso sem prova completa.")
         }
@@ -202,8 +211,9 @@ public struct Board: Codable, Sendable, Equatable {
                 throw Refusal("Ocupado por \(owner.holder) até \(owner.until).")
             }
             try require(busy.count < 2, "Limite de duas reservas.")
-            leases[resource] = .init(resource: resource, stream: stream, holder: holder, token: event.id,
-                                     start: now, until: now + Int64(seconds))
+            leases[resource] = .init(
+                resource: resource, stream: stream, holder: holder, token: event.id,
+                start: now, until: now + Int64(seconds))
             label = "Reserva de \(resource.rawValue)"
         case .release(let resource, let token):
             guard let lease = leases[resource], lease.token == token, lease.until > now else {
@@ -213,8 +223,10 @@ public struct Board: Codable, Sendable, Equatable {
             leases[resource] = nil
             label = "Recurso liberado"
         case .request(let request):
-            try require(request.action != .mockUpload && safeText(request.note) && request.created > 0 &&
-                        request.created <= now && now - request.created <= 86400, "Pedido fora do prazo ou inválido.")
+            try require(
+                request.action != .mockUpload && safeText(request.note) && request.created > 0
+                    && request.created <= now && now - request.created <= 86400,
+                "Pedido fora do prazo ou inválido.")
             try check(request.key, request.action)
             try require(!requests.contains { $0.id == request.id }, "Pedido repetido.")
             stream = request.key.revision.stream
@@ -224,7 +236,8 @@ public struct Board: Codable, Sendable, Equatable {
             try check(key, action)
             try require((1...900).contains(seconds), "Prazo máximo de 15 minutos.")
             stream = key.revision.stream
-            grants[event.id] = .init(id: event.id, key: key, action: action, expires: now + Int64(seconds), status: .open)
+            grants[event.id] = .init(
+                id: event.id, key: key, action: action, expires: now + Int64(seconds), status: .open)
             label = "Autorização local"
         case .revoke(let id):
             guard let grant = grants[id], grant.status == .open else { throw Refusal("Autorização indisponível.") }
@@ -234,7 +247,8 @@ public struct Board: Codable, Sendable, Equatable {
         case .consume(let id, let key, let action):
             try check(key, action)
             guard let grant = grants[id], grant.key == key, grant.action == action,
-                  grant.status == .open, now < grant.expires else { throw Refusal("Ação recusada.") }
+                grant.status == .open, now < grant.expires
+            else { throw Refusal("Ação recusada.") }
             stream = key.revision.stream
             grants[id]?.status = .spent
             label = "Simulação local concluída"
