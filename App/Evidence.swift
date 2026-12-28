@@ -142,7 +142,7 @@ struct CheckRows: View {
             .foregroundStyle(proof.failed > 0 ? Color.orange : .primary)
         if proof.skipped > 0 { LabeledContent("Ignorados", value: proof.skipped.formatted()) }
         if proof.target != .device {
-            Label("Aparelho físico não verificado", systemImage: "iphone.slash").foregroundStyle(.secondary)
+            Label("Aparelho físico não verificado", systemImage: "iphone").foregroundStyle(.secondary)
         }
     }
 }

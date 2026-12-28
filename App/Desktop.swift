@@ -154,7 +154,8 @@
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Image(systemName: "circle.fill").font(.system(size: 7)).foregroundStyle(.blue)
                         Text(item.label)
-                        Text(item.stream).foregroundStyle(.secondary)
+                        Text(board.cards[item.stream]?.title ?? item.stream).foregroundStyle(.secondary).lineLimit(
+                            1)
                         Spacer()
                         Text(item.at.date, style: .time).foregroundStyle(.secondary).monospacedDigit()
                     }
@@ -227,15 +228,35 @@
                         }
                     } else {
                         Label("Diário local", systemImage: "square.3.layers.3d").font(.title2.bold())
-                        LabeledContent("Eventos", value: session.board.revision.formatted())
-                        LabeledContent("Pareceres", value: session.board.requests.count.formatted())
+                        HStack {
+                            Text("Eventos")
+                            Spacer()
+                            Text(session.board.revision.formatted()).monospacedDigit()
+                        }
+                        HStack {
+                            Text("Pareceres")
+                            Spacer()
+                            Text(session.board.requests.count.formatted()).monospacedDigit()
+                        }
                         Divider()
-                        Text("Próximo passo").font(.headline)
-                        Text("Abra uma frente para conferir o recibo e a revisão.")
-                        Text(
-                            "Use o menu de arquivos para levar uma cópia privada ao iPhone e trazer os pareceres.")
-                        Text("A cópia inclui títulos, critérios e imagens. Confira o destino antes de salvá-la.")
-                            .foregroundStyle(.secondary)
+                        if let failed = session.board.ordered.first(where: { $0.proof?.result == .failed }),
+                            let proof = failed.proof
+                        {
+                            Label("Precisa de atenção", systemImage: "exclamationmark.triangle.fill")
+                                .font(.headline).foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(failed.title).font(.headline)
+                                Text(failed.goal).fixedSize(horizontal: false, vertical: true)
+                                Text("Falhas registradas · \(proof.failed)").foregroundStyle(.secondary)
+                            }
+                            Divider()
+                        }
+                        Label("Revisão no iPhone", systemImage: "iphone").font(.headline)
+                        Button("Exportar quadro privado…") { session.exportFile() }
+                            .controlSize(.large).buttonStyle(.borderedProminent)
+                        Button("Importar pareceres…") { session.importing = true }
+                        Text("Inclui títulos, critérios e imagens. Confira o destino antes de salvar.")
+                            .font(.callout).foregroundStyle(.secondary)
                     }
                     Spacer()
                 }.padding(20).frame(maxWidth: .infinity, alignment: .leading)

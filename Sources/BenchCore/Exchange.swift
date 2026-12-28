@@ -20,16 +20,21 @@ public struct Packet: Codable, Sendable, Equatable {
     public let schema: Int
     public let workspace: String
     public let revision, updated, exported: Int64
-    public let cards: [Card]
+    public internal(set) var cards: [Card]
+    public let decisions: [Decision]?
     public let acknowledged: [UUID]
     public let resources: [Resource]
     public init(_ board: Board, now: Int64 = Wire.now) {
+        self.init(board, now: now, after: 0)
+    }
+    init(_ board: Board, now: Int64, after: Int64) {
         schema = 1
         workspace = board.workspace
         revision = board.revision
         updated = board.updated
         exported = now
-        cards = board.ordered
+        cards = board.ordered.filter { $0.sequence > after }
+        decisions = board.grants.values.sorted { $0.id < $1.id }.map(Decision.init)
         acknowledged = board.requests.map(\.id)
         resources = board.active(now).map(\.resource)
     }

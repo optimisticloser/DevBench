@@ -2,6 +2,15 @@
     import SwiftUI
     import BenchCore
 
+    extension Decision {
+        fileprivate var caption: String {
+            switch status {
+            case .revoked: "Revogada"
+            case .spent: "Usada"
+            case .open: expires > Wire.now ? "Até " + expires.date.formatted() : "Expirada"
+            }
+        }
+    }
     struct Mobile: View {
         let session: Session
         var body: some View {
@@ -76,67 +85,93 @@
         @State private var request: Action?
         @State private var saved = false
         var body: some View {
-            List {
-                Section {
-                    Headline(card: card)
-                    if let packet = session.phone.snapshot { Freshness(packet: packet, demo: session.isDemo) }
-                }
-                if let proof = card.proof {
-                    if let before = proof.beforePNG, let after = proof.afterPNG {
-                        Section("Comparação") { Comparison(before: before, after: after) }
-                    }
-                    Section("Critério de aceitação") { Text(card.goal) }
-                    Section("Recibo") { CheckRows(proof: proof) }
-                } else {
-                    Section("Critério de aceitação") { Text(card.goal) }
-                    ContentUnavailableView("Sem recibo", systemImage: "doc.badge.clock")
-                }
-                DisclosureGroup("Identificação da revisão") { Fingerprint(card: card) }
-                if let key = card.key {
+            ScrollViewReader { proxy in
+                List {
                     Section {
-                        TextField("O que você observou?", text: $note, axis: .vertical).lineLimit(2...6)
-                        if card.canReview {
-                            Button("Aprovar visual no parecer") { request = .review }
+                        Headline(card: card)
+                        if card.proof?.result == .failed || card.proof?.result == .inconclusive {
+                            Label(card.status, systemImage: card.symbol).font(.headline).foregroundStyle(.orange)
                         }
-                        Button("Pedir novo teste") { request = .retest }
-                        if saved {
-                            Label("Parecer na saída", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                        }
-                    } header: {
-                        Text("Minha decisão")
-                    } footer: {
-                        Text(
-                            session.isDemo
-                                ? "Exemplo em memória. Importe um quadro para guardar e exportar pareceres."
-                                : "Fica na saída até a confirmação do Mac. Não executa comandos nem autoriza publicação."
-                        )
+                        if let packet = session.phone.snapshot { Freshness(packet: packet, demo: session.isDemo) }
                     }
-                    .confirmationDialog(
-                        "Confirmar parecer?",
-                        isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } }),
-                        titleVisibility: .visible
-                    ) {
-                        if let action = request {
-                            Button(action.display) {
-                                session.handle {
-                                    var copy = session.phone
-                                    try copy.enqueue(
-                                        key, action: action, note: note.isEmpty ? action.display : note)
-                                    try session.save(copy)
-                                    note = ""
-                                    saved = true
+                    if let proof = card.proof {
+                        if let before = proof.beforePNG, let after = proof.afterPNG {
+                            Section("Comparação") { Comparison(before: before, after: after) }
+                        }
+                        Section("Critério de aceitação") { Text(card.goal) }
+                        Section("Recibo") { CheckRows(proof: proof) }
+                    } else {
+                        Section("Critério de aceitação") { Text(card.goal) }
+                        ContentUnavailableView("Sem recibo", systemImage: "doc.badge.clock")
+                    }
+                    DisclosureGroup("Identificação da revisão") { Fingerprint(card: card) }
+                    if let key = card.key {
+                        if let decisions = session.phone.snapshot?.decisions?.filter({ $0.key == key }),
+                            !decisions.isEmpty
+                        {
+                            Section("Autorizações no Mac ao exportar") {
+                                ForEach(decisions) { decision in
+                                    LabeledContent(decision.action.display, value: decision.caption)
                                 }
                             }
                         }
-                    } message: {
-                        Text(
-                            "v\(key.revision.version) · \(key.revision.sha.prefix(10)) · recibo \(key.artifact.prefix(12))"
-                        )
+                        Section {
+                            TextField("O que você observou?", text: $note, axis: .vertical).lineLimit(2...6)
+                            if card.canReview {
+                                Button("Aprovar visual no parecer") { request = .review }
+                            }
+                            Button("Pedir novo teste") { request = .retest }
+                            if saved {
+                                Label("Parecer na saída", systemImage: "checkmark.circle.fill").foregroundStyle(
+                                    .green)
+                            }
+                        } header: {
+                            Text("Minha decisão")
+                        } footer: {
+                            Text(
+                                session.isDemo
+                                    ? "Exemplo em memória. Importe um quadro para guardar e exportar pareceres."
+                                    : "Fica na saída até a confirmação do Mac. Não executa comandos nem autoriza publicação."
+                            )
+                        }
+                        .id("decision")
+                        .confirmationDialog(
+                            "Confirmar parecer?",
+                            isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } }),
+                            titleVisibility: .visible
+                        ) {
+                            if let action = request {
+                                Button(action.display) {
+                                    session.handle {
+                                        var copy = session.phone
+                                        try copy.enqueue(
+                                            key, action: action, note: note.isEmpty ? action.display : note)
+                                        try session.save(copy)
+                                        note = ""
+                                        saved = true
+                                    }
+                                }
+                            }
+                        } message: {
+                            Text(
+                                "v\(key.revision.version) · \(key.revision.sha.prefix(10)) · recibo \(key.artifact.prefix(12))"
+                            )
+                        }
+                    }
+                }
+                .navigationTitle("Revisão")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .tabBar)
+                .scrollDismissesKeyboard(.interactively)
+                .toolbar {
+                    if card.proof != nil {
+                        Button("Parecer", systemImage: "text.bubble") {
+                            withAnimation { proxy.scrollTo("decision", anchor: .top) }
+                        }
+                        .accessibilityLabel("Ir para o parecer")
                     }
                 }
             }
-            .navigationTitle("Revisão")
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 

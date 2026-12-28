@@ -43,7 +43,7 @@ No Mac, use **Arquivos → Abrir pasta do CLI** e escolha a pasta do quadro. Par
 
 ## Por onde continuar
 
-- [Verificação e ensaios](Docs/Verification.md) · [Contrato e limites](Docs/Contract.md)
+- [Verificação e ensaios](Docs/Verification.md) · [Contrato e limites](Docs/Contract.md) · [Transporte incremental local](Docs/Sync.md)
 - [Decisões de escopo, ferramentas e OTA](Docs/Scope.md) · [Lições dos cinco Tech Talks](Docs/Apple.md)
 - [Definir o corte](Skills/symphony-scope/SKILL.md) · [Retomar](Skills/symphony-resume/SKILL.md) · [Conferir evidência](Skills/symphony-evidence/SKILL.md)
 - [Proposta de licença](Docs/License-proposal.md)
