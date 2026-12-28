@@ -21,6 +21,7 @@ public struct Packet: Codable, Sendable, Equatable {
     public let workspace: String
     public let revision, updated, exported: Int64
     public internal(set) var cards: [Card]
+    public let delivery: Delivery?
     public let decisions: [Decision]?
     public let acknowledged: [UUID]
     public let resources: [Resource]
@@ -34,11 +35,21 @@ public struct Packet: Codable, Sendable, Equatable {
         updated = board.updated
         exported = now
         cards = board.ordered.filter { $0.sequence > after }
+        delivery = board.delivery
         decisions = board.grants.values.sorted { $0.id < $1.id }.map(Decision.init)
         acknowledged = board.requests.map(\.id)
         resources = board.active(now).map(\.resource)
     }
     public func validate(now: Int64 = Wire.now) throws {
+        try validateContents(now: now)
+        if let key = delivery?.current?.key {
+            try require(
+                cards.contains { $0.key == key && $0.proof?.target == .fixture && $0.canReview },
+                "A distribuição não corresponde à revisão.")
+        }
+    }
+    func validateContents(now: Int64) throws {
+        try delivery?.validate(revision: revision, at: updated)
         try require(
             schema == 1 && revision > 0 && workspace.count == 64 && updated > 0 && updated <= exported
                 && exported <= now && cards.count <= 50 && Set(cards.map(\.id)).count == cards.count,

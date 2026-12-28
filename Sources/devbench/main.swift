@@ -6,6 +6,8 @@ let help = """
     devbench [--home PRIVATE_DIRECTORY] COMMAND [arguments]
     Without --home, use the Mac app's Demo. An explicit home starts empty.
       demo | status | audit | report | preflight | git-head
+      demo-ab [pending|signed|sent|processing|available]   isolated fixture
+      availability | receipt REFERENCE                   read local records
       plan ID STREAM VERSION FULL_SHA TITLE GOAL
       proof ID FILE                         import a Proof JSON from the working directory
       summary ID STREAM VERSION SHA TARGET FILE  import xcresulttool summary JSON
@@ -78,8 +80,12 @@ func main() throws {
         try output(["commit": r.1])
         return
     }
-    let store = try Journal(root)
-    if !explicit || command == "demo" { try Demo.seed(store) }
+    let fixture = command == "demo-ab" || command == "availability" || command == "receipt"
+    let selected =
+        fixture && !explicit
+        ? Journal.demoFolder.deletingLastPathComponent().appendingPathComponent("DemoAB") : root
+    let store = try Journal(selected)
+    if (!explicit && !fixture) || command == "demo" { try Demo.seed(store) }
     func append(_ change: Change) throws {
         let inserted = try store.record(change, id: args[0])
         try output(["recorded": inserted])
@@ -92,6 +98,35 @@ func main() throws {
         return key
     }
     switch command {
+    case "demo-ab", "availability":
+        if command == "demo-ab" {
+            if args.count > 1 { throw Refusal(help) }
+            try DeliveryDemo.seed(store, until: argument(DeliveryStage(rawValue: args.first ?? "available")))
+        } else {
+            try arity(0)
+        }
+        let board = try store.read(audit: true)
+        let timeline = try argument(board.delivery)
+        struct Availability: Encodable {
+            let simulation: Bool
+            let answer: String
+            let availableForInternalTesting: Bool
+            let currentRevision: String?
+            let stage: DeliveryStage?
+            let delivery: Delivery
+            let grants: Int
+        }
+        let now = Wire.now
+        try output(
+            Availability(
+                simulation: true, answer: timeline.current?.answer(at: now) ?? "Sem candidata ativa",
+                availableForInternalTesting: timeline.current?.isAvailable(at: now) ?? false,
+                currentRevision: timeline.current?.name, stage: timeline.current?.stage, delivery: timeline,
+                grants: board.grants.count))
+    case "receipt":
+        try arity(1)
+        let delivery = try argument(store.read(audit: true).delivery)
+        try output(argument(delivery.builds.compactMap { $0.receipt(at: args[0]) }.first))
     case "demo", "status", "audit":
         try arity(0)
         let b = try store.read(audit: command == "audit")
@@ -104,6 +139,7 @@ func main() throws {
                 let target: Target?
             }
             let revision, updated: Int64
+            let delivery: Delivery?
             let work: [Work]
             let active: [Lease]
             let requests: [Request]
@@ -111,7 +147,7 @@ func main() throws {
         }
         try output(
             Brief(
-                revision: b.revision, updated: b.updated,
+                revision: b.revision, updated: b.updated, delivery: b.delivery,
                 work: b.ordered.map {
                     .init(
                         title: $0.title, goal: $0.goal, revision: $0.revision, key: $0.key,

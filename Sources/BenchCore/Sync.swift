@@ -41,7 +41,7 @@ public struct Delta: Codable, Equatable, Sendable {
         changes = Packet(board, now: now, after: from)
     }
     public func applying(to original: Companion, now: Int64 = Wire.now) throws -> Companion {
-        try changes.validate(now: now)
+        try changes.validateContents(now: now)
         try require(base == original.snapshot.map(Cursor.init), "Resposta fora de ordem.")
         let n = base?.revision ?? 0
         try require(changes.revision >= n && changes.cards.allSatisfy { $0.sequence > n }, "Delta inválido.")
@@ -93,7 +93,10 @@ extension Companion {
         let now = Wire.now
         let eligible = next.pending.filter { item in
             let matches = next.snapshot?.cards.contains { $0.key == item.key } == true
-            let valid = matches && item.created > 0 && item.created <= now && now - item.created <= 86400
+            let historicalReview = next.snapshot?.delivery?.history.contains { $0.acceptsHistory(item) } == true
+            let valid =
+                (matches || historicalReview) && item.created > 0 && item.created <= now
+                && now - item.created <= 86400
             if !valid { conflicts.append(item.id) }
             return valid
         }

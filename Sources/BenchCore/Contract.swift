@@ -142,6 +142,8 @@ public enum Change: Codable, Equatable, Sendable {
     case evidence(Proof)
     case claim(Resource, stream: String, holder: String, seconds: Int)
     case release(Resource, token: String)
+    case watch(BindingKey)
+    case deliveryReceipt(DeliveryReceipt)
     case request(Request)
     case grant(BindingKey, Action, seconds: Int)
     case revoke(String)
@@ -162,6 +164,7 @@ public struct Board: Codable, Sendable, Equatable {
     public internal(set) var updated: Int64 = 0
     public internal(set) var cards = [String: Card]()
     public internal(set) var leases = [Resource: Lease]()
+    public internal(set) var delivery: Delivery?
     public internal(set) var requests = [Request]()
     public internal(set) var grants = [String: Grant]()
     public internal(set) var recent = [Activity]()
@@ -193,6 +196,7 @@ public struct Board: Codable, Sendable, Equatable {
             try require(safeText(title, max: 140) && safeText(goal), "Título ou objetivo inválido.")
             stream = ref.stream
             try require(cards[stream] != nil || cards.count < 50, "Limite local de frentes.")
+            delivery?.retire(stream, at: now)
             cards[stream] = .init(revision: ref, title: title, goal: goal, sequence: revision + 1)
             label = "Critério definido"
         case .evidence(let proof):
@@ -200,6 +204,7 @@ public struct Board: Codable, Sendable, Equatable {
             stream = proof.revision.stream
             try require(cards[stream]?.revision == proof.revision, "Evidência de outra revisão.")
             try require(cards[stream]?.proof?.ended ?? 0 <= proof.ended, "Recibo anterior ao atual.")
+            delivery?.retire(stream, at: now)
             cards[stream]?.proof = proof
             cards[stream]?.sequence = revision + 1
             label = proof.result == .passed ? "Recibo recebido" : "Recibo requer atenção"
@@ -222,16 +227,36 @@ public struct Board: Codable, Sendable, Equatable {
             stream = lease.stream
             leases[resource] = nil
             label = "Recurso liberado"
+        case .watch(let key):
+            stream = key.revision.stream
+            try check(key, .review)
+            try require(
+                cards[stream]?.proof?.target == .fixture, "Este acompanhamento aceita somente demonstrações.")
+            var timeline = delivery ?? Delivery()
+            try timeline.start(key, at: now)
+            delivery = timeline
+            label = "Revisão pendente"
+        case .deliveryReceipt(let receipt):
+            stream = receipt.key.revision.stream
+            try check(receipt.key, .review)
+            try require(delivery != nil && event.id == receipt.id, "Referência inválida.")
+            try delivery?.add(receipt, at: now)
+            label = receipt.stage.label
         case .request(let request):
             try require(
                 request.action != .mockUpload && safeText(request.note) && request.created > 0
                     && request.created <= now && now - request.created <= 86400,
                 "Pedido fora do prazo ou inválido.")
-            try check(request.key, request.action)
+            let archived = delivery?.history.contains { $0.acceptsHistory(request) } == true
+            if !archived { try check(request.key, request.action) }
+            if delivery?.current?.key == request.key, let watched = delivery?.current {
+                try require(request.created >= watched.created, "Parecer anterior à revisão.")
+            }
             try require(!requests.contains { $0.id == request.id }, "Pedido repetido.")
             stream = request.key.revision.stream
             requests.append(request)
-            label = "Parecer recebido"
+            delivery?.annotate(request)
+            label = archived ? "Parecer arquivado sem autorização" : "Parecer recebido"
         case .grant(let key, let action, let seconds):
             try check(key, action)
             try require((1...900).contains(seconds), "Prazo máximo de 15 minutos.")

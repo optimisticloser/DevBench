@@ -3,7 +3,7 @@
     import BenchCore
 
     enum Page: Hashable {
-        case review, inbox, resources
+        case review, inbox, resources, delivery
         case stream(String)
     }
 
@@ -40,6 +40,9 @@
                 List(selection: $page) {
                     Section("DevBench") {
                         Label("Visão geral", systemImage: "square.grid.2x2").tag(Page.review)
+                        if session.isDemo || session.board.delivery != nil {
+                            Label("Instalação", systemImage: "shippingbox").tag(Page.delivery)
+                        }
                         Label("Pareceres", systemImage: "tray").badge(session.board.requests.count).tag(Page.inbox)
                         Label("Recursos", systemImage: "externaldrive").tag(Page.resources)
                     }
@@ -58,6 +61,8 @@
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         switch page {
+                        case .delivery:
+                            DeliveryView(delivery: session.board.delivery, demo: session.isDemo)
                         case .resources: Resources(session: session)
                         case .inbox: Inbox(session: session) { page = .stream($0) }
                         case .stream:
@@ -93,6 +98,9 @@
                         .keyboardShortcut("r")
                     Button("Inspetor", systemImage: "sidebar.right") { inspector.toggle() }
                 }
+            }
+            .onChange(of: page) { old, current in
+                if current == .delivery { inspector = false } else if old == .delivery { inspector = true }
             }
             .onChange(of: session.board.workspace) { page = .review }
             .task(id: session.loaded) {

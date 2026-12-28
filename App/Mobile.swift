@@ -51,6 +51,18 @@
                         }
                     }
                 }
+                if session.isDemo || session.phone.snapshot?.delivery != nil {
+                    Tab("Instalação", systemImage: "shippingbox") {
+                        NavigationStack {
+                            ScrollView {
+                                DeliveryView(delivery: session.phone.snapshot?.delivery, demo: session.isDemo)
+                                    .padding(20)
+                            }
+                            .navigationTitle("Instalação")
+                            .navigationBarTitleDisplayMode(.inline)
+                        }
+                    }
+                }
                 Tab("Saída", systemImage: "tray.and.arrow.up") {
                     Outbox(session: session)
                 }.badge(session.phone.pending.count)

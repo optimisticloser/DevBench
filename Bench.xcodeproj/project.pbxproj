@@ -10,8 +10,10 @@
 		171E562AF78D72FF5AD3AF0A /* BenchCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4D8770011BD3B335E688E643 /* BenchCore */; };
 		29D51A3B52300CDA08344009 /* Mobile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8FCE2FB78C31B6E1C25A96 /* Mobile.swift */; };
 		343335F802A7976F2F15EF49 /* Evidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9D6F6CAAF6E2688CC79864 /* Evidence.swift */; };
+		482A39DCDFE1B7F3646712E5 /* DeliveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4756EF4AEB2FA50541C65AC6 /* DeliveryView.swift */; };
 		4B8B6C762D715FE2B4A93835 /* Desktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABE3A954A27018A7C799BFD /* Desktop.swift */; };
 		4C5A50A984667F055C6566D2 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8CC1176F5237DBCC83C42A /* Session.swift */; };
+		4F7BED8E521D81FADA33D5BA /* DeliveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4756EF4AEB2FA50541C65AC6 /* DeliveryView.swift */; };
 		5659CF4ED6A2E8B3FCB0369D /* Evidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9D6F6CAAF6E2688CC79864 /* Evidence.swift */; };
 		977061BA8E28AACDA1978B16 /* Mobile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8FCE2FB78C31B6E1C25A96 /* Mobile.swift */; };
 		9DB59B6EDC1392ABC4A27775 /* BenchCore in Frameworks */ = {isa = PBXBuildFile; productRef = 144B7141CF25E7C6C36D5790 /* BenchCore */; };
@@ -21,9 +23,10 @@
 
 /* Begin PBXFileReference section */
 		0F8CC1176F5237DBCC83C42A /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		1C6FD3077A3EE71B6AD93499 /* DevBench */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DevBench; path = .; sourceTree = SOURCE_ROOT; };
 		1C9D6F6CAAF6E2688CC79864 /* Evidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Evidence.swift; sourceTree = "<group>"; };
 		235BF52C81B577143E00D927 /* BenchPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BenchPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		2435957B40642399F0DB9620 /* DevBench-Symphony-20261228 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "DevBench-Symphony-20261228"; path = .; sourceTree = SOURCE_ROOT; };
+		4756EF4AEB2FA50541C65AC6 /* DeliveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryView.swift; sourceTree = "<group>"; };
 		6ABE3A954A27018A7C799BFD /* Desktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desktop.swift; sourceTree = "<group>"; };
 		7B8FCE2FB78C31B6E1C25A96 /* Mobile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mobile.swift; sourceTree = "<group>"; };
 		AD41BB40A428CE1536A214D4 /* BenchMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BenchMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -70,7 +73,7 @@
 		4FAA9CCC0E81CDC81D35C0C9 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				2435957B40642399F0DB9620 /* DevBench-Symphony-20261228 */,
+				1C6FD3077A3EE71B6AD93499 /* DevBench */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -78,6 +81,7 @@
 		98CD4425B6D3E1716788FEFE /* App */ = {
 			isa = PBXGroup;
 			children = (
+				4756EF4AEB2FA50541C65AC6 /* DeliveryView.swift */,
 				6ABE3A954A27018A7C799BFD /* Desktop.swift */,
 				1C9D6F6CAAF6E2688CC79864 /* Evidence.swift */,
 				7B8FCE2FB78C31B6E1C25A96 /* Mobile.swift */,
@@ -172,6 +176,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				482A39DCDFE1B7F3646712E5 /* DeliveryView.swift in Sources */,
 				4B8B6C762D715FE2B4A93835 /* Desktop.swift in Sources */,
 				343335F802A7976F2F15EF49 /* Evidence.swift in Sources */,
 				29D51A3B52300CDA08344009 /* Mobile.swift in Sources */,
@@ -183,6 +188,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4F7BED8E521D81FADA33D5BA /* DeliveryView.swift in Sources */,
 				C80567589720B0522D92A758 /* Desktop.swift in Sources */,
 				5659CF4ED6A2E8B3FCB0369D /* Evidence.swift in Sources */,
 				977061BA8E28AACDA1978B16 /* Mobile.swift in Sources */,
