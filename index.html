@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f4">
+<title>DevBench — Um diário de evidências para trabalhar com agentes</title>
+<meta name="description" content="Ligue cada parecer à revisão certa. Explore um exemplo interativo, leia os recibos no Mac e no iPhone e rode o CLI local em Swift. Código aberto sob licença MIT.">
+<meta property="og:title" content="DevBench · Já posso instalar?">
+<meta property="og:description" content="Uma pergunta, duas revisões e quatro recibos. Explore o diário local de evidências para quem desenvolve com agentes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="atlas.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir ao conteúdo</a>
+<header class="wrap">
+<a class="logo" href="#conteudo"><img width="38" height="38" src="assets/mark.svg" alt="">DevBench</a>
+<nav aria-label="Navegação principal">
+<a href="#demo">Demonstração</a><a href="#produto">Aplicativos</a><a href="#metodo">Método</a><a href="#comecar">Como usar</a>
+</nav>
+<a class="github" href="https://github.com/optimisticloser/DevBench">GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main id="conteudo">
+<section class="wrap hero" aria-labelledby="titulo">
+<div class="headline">
+<p class="kicker"><span class="blue-dot"></span> CÓDIGO ABERTO &nbsp;/&nbsp; SWIFT &nbsp;·&nbsp; MIT</p>
+<h1 id="titulo">Já posso<br><em>instalar?</em></h1>
+<p class="lead">O DevBench reúne os recibos de cada revisão para você saber o que foi testado, o que mudou e o que ainda precisa da sua decisão.</p>
+<p class="intro">Um diário local para quem desenvolve com agentes. No Mac, no iPhone e na linha de comando.</p>
+<div class="actions"><a class="cta" href="#comecar">Rodar localmente <span aria-hidden="true">↘</span></a><a class="text-link" href="#produto">Ver as telas ↓</a></div>
+</div>
+<div id="demo" class="demo">
+<div class="demo-head"><span><span class="light-dot"></span> ATLAS &nbsp;/&nbsp; DEMO A/B</span><span>Dados fictícios</span></div>
+<div aria-live="polite" aria-atomic="true">
+<p class="revision" id="revision">Revisão B · 3 de 4 recibos</p>
+<h2 id="answer">Ainda não · em processamento</h2>
+</div>
+<div class="steps" role="group" aria-label="Escolha a etapa da demonstração">
+<button type="button" aria-pressed="false"><span>A</span>Pendente</button>
+<button type="button" aria-pressed="false"><span>1</span>Assinada</button>
+<button type="button" aria-pressed="false"><span>2</span>Enviada</button>
+<button type="button" aria-pressed="true"><span>3</span>Processando</button>
+<button type="button" aria-pressed="false"><span>4</span>Disponível</button>
+</div>
+<div class="reading">
+<div class="origin"><strong id="source">Processamento</strong><span id="time">T + 03:30</span></div>
+<code id="signal">PROCESSING</code>
+<small id="reference">bench://receipt/atlas-b-processing</small>
+</div>
+<p id="note">O envio chegou ao destino. Falta um recibo que confirme o acesso dos testadores internos.</p>
+<div class="demo-foot"><span id="grants">0 autorizações</span><button type="button" id="advance">Ver disponibilidade →</button></div>
+<noscript>A demonstração interativa requer JavaScript. O roteiro completo também está disponível no <a href="https://github.com/optimisticloser/DevBench#experimente">README</a>.</noscript>
+</div>
+</section>
+
+<div class="band">
+<section class="wrap story">
+<div><p class="kicker">01 &nbsp;/&nbsp; A PERGUNTA</p><h2>Uma aprovação se perde fácil na conversa.</h2></div>
+<div class="copy">
+<p>Você revisa no celular a posição de um marcador no mapa. O telefone fica offline. Enquanto isso, um agente corrige um detalhe e a revisão B substitui a A. Quando o sinal volta, a qual versão pertence o seu “ficou bom”?</p>
+<blockquote>“O marcador está alinhado na revisão A.”<small>Parecer visual · arquivado em A</small></blockquote>
+<p>O DevBench preserva o comentário com o commit e a evidência que você viu. Reenviar o mesmo parecer não o duplica. B começa sem autorização, mesmo depois de assinada.</p>
+<p>Na demonstração, só o quarto recibo confirma a disponibilidade para o grupo interno. Passados 15 minutos, o diário pede uma nova confirmação. Esse prazo é uma escolha do exemplo. A instalação no aparelho continua sem comprovação.</p>
+<a class="text-link" href="#demo">Percorrer os recibos ↑</a>
+</div>
+</section>
+</div>
+
+<section id="produto" class="wrap product">
+<p class="kicker">02 &nbsp;/&nbsp; O PRODUTO</p>
+<h2>O mesmo registro,<br>em três lugares.</h2>
+<div class="views">
+<figure>
+<div class="previews">
+<a href="assets/mac.png" aria-label="Ampliar preview do Mac"><img class="mac" src="assets/mac.png" alt="Painel do Mac com quatro recibos de B e o comentário de A no histórico" width="560" height="812" loading="lazy"></a>
+<a href="assets/iphone.png" aria-label="Ampliar preview do iPhone"><img class="phone" src="assets/iphone.png" alt="Painel do iPhone com disponibilidade da revisão B para testadores internos" width="693" height="1500" loading="lazy"></a>
+</div>
+<figcaption>Previews nativos do SwiftUI com o exemplo Atlas. Selecione uma tela para ampliar. Cada preview usa o relógio local da renderização.</figcaption>
+</figure>
+<div class="views-copy">
+<article><span>01</span><h3>Mac</h3><p>Abra o quadro, compare imagens e confira o resultado dos testes. No inspetor, uma pessoa pode conceder ou revogar uma permissão de simulação para aquela evidência.</p></article>
+<article><span>02</span><h3>iPhone</h3><p>Importe o quadro pelo app Arquivos. Leia os recibos offline, escreva um parecer ou peça um novo teste. Exporte a resposta e atualize a cópia para confirmar o recebimento.</p></article>
+<article><span>03</span><h3>CLI</h3><p>Um agente ou uma pessoa registra a intenção, anexa um resultado e reserva um recurso. O comando <code>availability</code> devolve os recibos e a resposta em JSON.</p></article>
+<p class="notice"><strong>Hoje, a troca entre aparelhos é manual.</strong> A sincronização incremental foi testada localmente. CloudKit continua em estudo.</p>
+</div>
+</div>
+</section>
+
+<section class="dark" id="metodo">
+<div class="wrap method">
+<p class="kicker">03 &nbsp;/&nbsp; POR DENTRO</p>
+<div class="method-lead"><h2>Como retomar<br>sem adivinhar.</h2><p>O BenchCore, um pacote Swift compartilhado, aplica as mesmas regras nas três interfaces. Você escolhe o editor, os agentes e as ferramentas que geram as evidências.</p></div>
+<div class="columns">
+<article><span>01 / DIÁRIO</span><h3>O que aconteceu?</h3><p>O Mac e o CLI compartilham um SQLite local. Cada evento tem identidade própria. Após uma interrupção, o diário recupera o último ponto salvo e reaplica os eventos seguintes. O comando <code>audit</code> compara o resultado com a leitura completa.</p></article>
+<article><span>02 / COORDENAÇÃO</span><h3>Quem está usando?</h3><p>Duas tarefas podem disputar o mesmo simulador. Uma reserva temporária dá a vez a uma delas e expira se o processo parar. O controle só vale entre participantes do quadro. O <code>preflight</code> também verifica espaço e processos de build.</p></article>
+<article><span>03 / DECISÃO</span><h3>Vale para qual versão?</h3><p>A chave reúne frente, versão, commit, geração e resumo SHA-256 da evidência. Trocar o recibo invalida a permissão anterior. Uma concessão local é revogável, tem prazo e permite uma única simulação.</p></article>
+</div>
+<div class="method-foot"><h3>Symphony</h3><div><p>Três roteiros portáteis ajudam a definir o menor passo útil, retomar uma tarefa e verificar a prova. Use o que o risco pedir. Uma correção simples pode exigir só reprodução e teste. Uma decisão crítica pede revisão humana sobre a versão exata.</p><a href="https://github.com/optimisticloser/DevBench/tree/main/Skills">Ler os roteiros no GitHub ↗</a></div></div>
+</div>
+</section>
+
+<section class="wrap start" id="comecar">
+<div>
+<p class="kicker">04 &nbsp;/&nbsp; PRIMEIRA EXECUÇÃO</p>
+<h2>Experimente<br>no seu Mac.</h2>
+<p>Use macOS 15 ou posterior e Xcode com Swift 6. O pacote usa bibliotecas do sistema. O exemplo cria um diário temporário isolado.</p>
+<p>Para a interface nativa, abra <code>Bench.xcodeproj</code>. Escolha <strong>BenchMac</strong> ou <strong>BenchPhone</strong> em um simulador com iOS 18 ou posterior. Abra <strong>Instalação</strong> e escolha uma etapa.</p>
+<a class="text-link" href="https://github.com/optimisticloser/DevBench/blob/main/Docs/Verification.md">Roteiro de verificação ↗</a>
+</div>
+<div>
+<div class="terminal">
+<div><span>TERMINAL &nbsp; / &nbsp; macOS</span><button id="copy" type="button">Copiar</button></div>
+<pre tabindex="0"><code id="commands">git clone https://github.com/optimisticloser/DevBench.git
+cd DevBench
+swift build --product devbench
+BIN="$(swift build --show-bin-path)/devbench"
+Q="$(mktemp -d)"
+
+"$BIN" --home "$Q" demo-ab pending
+"$BIN" --home "$Q" demo-ab processing
+"$BIN" --home "$Q" demo-ab available
+"$BIN" --home "$Q" availability
+"$BIN" --home "$Q" audit</code></pre>
+</div>
+<p class="hint">Procure <code>availableForInternalTesting</code> no JSON. Para reiniciar, use outra pasta vazia. O diário preserva o histórico original.</p>
+</div>
+</section>
+
+<section class="wrap more">
+<div><p class="kicker">05 &nbsp;/&nbsp; LIMITES E CONTRIBUIÇÕES</p><h2>Perguntas<br>frequentes.</h2></div>
+<div>
+<details open><summary>O DevBench acessa minha conta?</summary><p>Os apps e o CLI funcionam localmente, sem contas de serviço, chamadas de modelo ou telemetria do projeto. O exemplo usa recibos sintéticos. O DevBench não consulta o TestFlight, envia builds, inicia túneis ou instala software no telefone.</p></details>
+<details><summary>O que posso compartilhar?</summary><p>O comando <code>report</code> produz contagens agregadas. Revise-as antes de compartilhar. Trate pacotes, respostas, capturas e bancos de dados como privados. Os arquivos de troca podem conter dados em claro. Use um canal de confiança. <a href="https://github.com/optimisticloser/DevBench/blob/main/Docs/Contract.md">Leia o contrato.</a></p></details>
+<details><summary>Como os resultados são verificados?</summary><p>Testes em Swift exercitam armazenamento, expiração, conflitos e revogação. Dois ensaios em Python usam o binário real para comparar leituras, interromper um escritor e repetir a entrega de um parecer. Um recibo registra o resultado declarado pela fonte. Verifique sua origem antes de confiar nele.</p></details>
+<details><summary>Quais são os próximos passos?</summary><p>Prioridades abertas incluem validar reconexão em dois aparelhos, simplificar a troca privada e medir o custo de pacotes maiores. O projeto mantém build, automação de interface e distribuição nas ferramentas especializadas. <a href="https://github.com/optimisticloser/DevBench/blob/main/Docs/Scope.md">Veja as decisões de escopo.</a></p></details>
+<details><summary>Como posso contribuir?</summary><p>Comece com uma falha reproduzível em dados fictícios. Explique a decisão que ficou difícil e acrescente um teste para o comportamento esperado. A licença é MIT. <a href="https://github.com/optimisticloser/DevBench/blob/main/CONTRIBUTING.md">Guia de contribuição.</a></p></details>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<a class="logo" href="#conteudo"><img width="32" height="32" src="assets/mark.svg" alt="">DevBench</a>
+<span>Projeto independente · Código aberto</span>
+<a href="https://github.com/optimisticloser/DevBench/blob/main/LICENSE">Licença MIT ↗</a>
+<a href="https://github.com/optimisticloser/DevBench">GitHub ↗</a>
+</footer>
+</body>
+</html>
